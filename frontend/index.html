@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Powered Smart Surveillance & Object Detection System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>SmartVision AI Surveillance</h1>
+        <p class="subtitle">Integrated 9-Module Computer Vision Command Center</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div id="cap-badges" class="cap-badges">
+        <span class="badge pending">Checking stack...</span>
+      </div>
+      <div class="api-url-box" title="Set backend URL when frontend is hosted on Vercel">
+        <label for="api-base-input">API</label>
+        <input id="api-base-input" type="text" placeholder="Same origin (localhost)" />
+        <button id="save-api-btn" class="btn small">Connect</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="live">1. Live Surveillance Stream</button>
+    <button class="tab-btn" data-tab="image">2. Image Analysis Lab (All Modules)</button>
+    <button class="tab-btn" data-tab="video">3. Video Batch Processor</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: LIVE SURVEILLANCE -->
+    <section id="tab-live" class="tab-panel active">
+      <div class="grid-live">
+        <div class="card stream-card">
+          <div class="card-header">
+            <h2>Live Surveillance Feed (CAM-01)</h2>
+            <div class="toolbar">
+              <select id="live-source-select">
+                <option value="sample">Sample CCTV Feed</option>
+                <option value="webcam">Local Webcam (0)</option>
+              </select>
+              <button id="toggle-stream-btn" class="btn primary">Start Stream</button>
+              <button id="snapshot-btn" class="btn">Capture Snapshot</button>
+            </div>
+          </div>
+          <div class="video-viewport">
+            <img id="live-stream-img" alt="Live surveillance feed" />
+            <div id="stream-placeholder" class="placeholder">
+              Click <strong>Start Stream</strong> to launch real-time surveillance (YOLO + Haar + Motion + Optical Flow + Tracking + OCR).
+            </div>
+          </div>
+
+          <div class="telemetry-strip">
+            <div class="kpi"><span>FPS</span><strong id="kpi-fps">0.0</strong></div>
+            <div class="kpi"><span>YOLO Objects</span><strong id="kpi-objects">0</strong></div>
+            <div class="kpi"><span>Active Tracks</span><strong id="kpi-tracks">0</strong></div>
+            <div class="kpi"><span>Haar Faces</span><strong id="kpi-faces">0</strong></div>
+            <div class="kpi"><span>Motion %</span><strong id="kpi-motion">0.0%</strong></div>
+            <div class="kpi"><span>Scikit-learn Scene</span><strong id="kpi-scene">--</strong></div>
+          </div>
+        </div>
+
+        <aside class="side-stack">
+          <div class="card">
+            <div class="card-header"><h3>Module Pipeline Controls</h3></div>
+            <div class="controls-grid">
+              <label class="ctrl-row">
+                <span>Enhancement</span>
+                <select id="live-enhancement">
+                  <option value="clahe">CLAHE</option>
+                  <option value="histogram_eq">Histogram Eq</option>
+                  <option value="sharpen">Sharpen</option>
+                  <option value="denoise">Bilateral Denoise</option>
+                </select>
+              </label>
+              <label class="ctrl-row">
+                <span>BG Subtractor</span>
+                <select id="live-bg-method">
+                  <option value="MOG2">MOG2</option>
+                  <option value="KNN">KNN</option>
+                </select>
+              </label>
+              <label class="toggle"><input type="checkbox" id="tog-yolo" checked /> YOLOv8 Object Detection</label>
+              <label class="toggle"><input type="checkbox" id="tog-tracking" checked /> Kalman Multi-Object Tracking</label>
+              <label class="toggle"><input type="checkbox" id="tog-motion" checked /> Background Subtraction Motion</label>
+              <label class="toggle"><input type="checkbox" id="tog-flow" checked /> Optical Flow Vectors</label>
+              <label class="toggle"><input type="checkbox" id="tog-haar" checked /> Haar Cascade Face Detection</label>
+              <label class="toggle"><input type="checkbox" id="tog-blur" /> Face Privacy Blur</label>
+              <label class="toggle"><input type="checkbox" id="tog-seg" /> Contour Segmentation Overlay</label>
+              <label class="toggle"><input type="checkbox" id="tog-ocr" checked /> Periodic Tesseract OCR</label>
+              <label class="ctrl-row">
+                <span>YOLO Conf (<span id="live-conf-val">0.35</span>)</span>
+                <input type="range" id="live-yolo-conf" min="0.15" max="0.85" step="0.05" value="0.35" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Event & OCR Alert Log</h3>
+              <button id="refresh-chart-btn" class="btn small">Update Chart</button>
+            </div>
+            <div id="ocr-live-box" class="ocr-banner">OCR Text: <em>Waiting for frame...</em></div>
+            <ul id="event-log-list" class="event-list">
+              <li class="muted">No events recorded yet.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-header">
+          <h3>Module 9: Matplotlib Live Surveillance Analytics</h3>
+        </div>
+        <div class="chart-wrap">
+          <img id="live-matplotlib-chart" alt="Matplotlib live analytics chart" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: IMAGE ANALYSIS LAB -->
+    <section id="tab-image" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Static Image & Scene Inspector (Modules 1, 2, 3, 4, 5, 8, 9)</h2>
+          <div class="toolbar">
+            <select id="img-sample-select">
+              <option value="parking_gate_scene.png">Sample: Parking Gate + Signage + Plate</option>
+              <option value="low_light_corridor.png">Sample: Low-Light Corridor</option>
+            </select>
+            <input type="file" id="img-file-input" accept="image/*" />
+            <button id="run-image-btn" class="btn primary">Run All Modules</button>
+          </div>
+        </div>
+
+        <div class="param-bar">
+          <label>Enhancement:
+            <select id="img-enhancement">
+              <option value="clahe">CLAHE</option>
+              <option value="histogram_eq">Histogram Eq</option>
+              <option value="sharpen">Sharpen</option>
+              <option value="denoise">Denoise</option>
+              <option value="gamma">Gamma</option>
+            </select>
+          </label>
+          <label>Gamma: <input type="number" id="img-gamma" value="1.0" min="0.3" max="2.5" step="0.1" /></label>
+          <label>Canny Low: <input type="number" id="img-canny-low" value="60" min="10" max="200" /></label>
+          <label>Canny High: <input type="number" id="img-canny-high" value="160" min="40" max="300" /></label>
+          <label>K-Means K: <input type="number" id="img-kmeans" value="4" min="2" max="8" /></label>
+          <label>YOLO Conf: <input type="number" id="img-yolo-conf" value="0.35" min="0.1" max="0.9" step="0.05" /></label>
+          <label class="toggle inline"><input type="checkbox" id="img-privacy-blur" /> Privacy Blur</label>
+        </div>
+      </div>
+
+      <div id="image-metrics-summary" class="metrics-grid"></div>
+
+      <div id="image-gallery" class="gallery-grid">
+        <div class="card muted-box">Upload an image or click <strong>Run All Modules</strong> to inspect outputs across all 9 syllabus modules.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VIDEO BATCH PROCESSOR -->
+    <section id="tab-video" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Video Analytics & Export Processor</h2>
+          <div class="toolbar">
+            <select id="vid-sample-select">
+              <option value="surveillance_demo.mp4">Sample: surveillance_demo.mp4</option>
+            </select>
+            <input type="file" id="vid-file-input" accept="video/*" />
+            <label>Max Frames: <input type="number" id="vid-max-frames" value="90" min="15" max="300" /></label>
+            <button id="run-video-btn" class="btn primary">Process Video</button>
+          </div>
+        </div>
+        <div id="video-status" class="status-line">Select a sample video or upload an MP4/AVI file to run full detection, tracking, motion, OCR, and report generation.</div>
+      </div>
+
+      <div id="video-results-panel" class="video-results hidden">
+        <div class="metrics-grid" id="video-metrics-grid"></div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Annotated Output Video & Matplotlib Report</h3>
+            <a id="download-video-link" class="btn primary" download>Download Annotated MP4</a>
+          </div>
+          <div class="chart-wrap">
+            <img id="video-matplotlib-chart" alt="Video Matplotlib report" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

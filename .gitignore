@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+
+# Models & Weights
+*.pt
+*.onnx
+!models/haarcascades/*.xml
+
+# Outputs & Uploads
+outputs/*
+!outputs/.gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.pytest_cache/
+.coverage

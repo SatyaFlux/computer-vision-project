@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "name": "ai-smart-surveillance-cv",
+  "buildCommand": "",
+  "outputDirectory": "frontend",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
